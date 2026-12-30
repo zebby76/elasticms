@@ -33,11 +33,11 @@ final class MetricCollectCommand extends AbstractCommand
         $this->io->title('EMS - Metric - Collect');
 
         if ($this->getOptionBool(self::OPTION_CLEAR)) {
-            $this->metricCollector->clear();
+            $this->metricCollector->refresh();
             $this->io->comment('Cleared metrics');
+        } else {
+            $this->metricCollector->collect();
         }
-
-        $this->metricCollector->collect();
 
         $this->io->success('Collected metrics');
 

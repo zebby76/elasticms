@@ -35,6 +35,31 @@ class MetricCollector
         $this->saveValidity([]);
     }
 
+    /**
+     * Replaces everything in the storage by what this application collects now.
+     *
+     * The validity is saved before anything is wiped: during a rolling update, the previous version
+     * still answers on the same storage, and would otherwise add its own values back.
+     */
+    public function refresh(): void
+    {
+        $validity = [];
+        foreach ($this->collectors as $collector) {
+            $validity[$collector->getName()] = $collector->validUntil();
+        }
+
+        $this->saveValidity($validity);
+
+        try {
+            $this->getCollectorRegistry()->wipeStorage();
+            $this->collect();
+        } catch (\Throwable $e) {
+            $this->saveValidity([]);
+
+            throw $e;
+        }
+    }
+
     public function isInMemoryStorage(): bool
     {
         return $this->getStorageAdapter() instanceof InMemory;
