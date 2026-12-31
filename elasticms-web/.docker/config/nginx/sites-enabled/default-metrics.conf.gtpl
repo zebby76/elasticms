@@ -9,7 +9,35 @@ server {
     # The monitoring ACL of base-php: MONITORING_ALLOW, the local socket, and a
     # 403 for anyone else. The allow list this replaces had no final deny, so
     # nginx let every other network through.
-    if ($monitoring_forbidden) { return 403; }
+    # /healthcheck stays open, as in base-php: a probe is not a scrape.
+    set $elasticms_monitoring_forbidden $monitoring_forbidden;
+    if ($uri = /healthcheck) { set $elasticms_monitoring_forbidden 0; }
+    if ($elasticms_monitoring_forbidden) { return 403; }
+
+    # This server takes port 9090 over from base-php's: what base-php answers there
+    # has to be answered here too.
+    location = /healthcheck {
+      access_log off;
+      default_type text/plain;
+      return 200 'healthcheck OK';
+    }
+{{- if ne (getenv "PHP_METRICS_ENABLED" "false") "false" }}
+
+    # OPcache, APCu and every php-fpm pool, from base-php's own monitoring pool.
+    location = /php-metrics {
+      access_log off;
+
+      limit_req zone=php_metrics burst=5 nodelay;
+      limit_req_status 429;
+      limit_req_log_level warn;
+
+      include fastcgi_params;
+      fastcgi_param SCRIPT_FILENAME /usr/local/lib/base-php/php-metrics.php;
+      fastcgi_param SCRIPT_NAME /php-metrics;
+
+      fastcgi_pass unix:/app/var/run/php-fpm/monitoring.sock;
+    }
+{{- end }}
 
     location /metrics {
       access_log off;

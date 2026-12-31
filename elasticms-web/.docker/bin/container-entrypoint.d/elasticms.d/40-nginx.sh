@@ -5,7 +5,9 @@ log "INFO" "| Configure ElasticMS Nginx VirtualHosts ..."
 if [[ ! -z ${NGINX_ENABLED} ]] && [[ ${NGINX_ENABLED,,} = true ]]; then
 
     NGINX_ENVIRONMENTS_TEMP_JSON_FILE="${TMPDIR}/${ELASTICMS_INSTANCE_NAME}-environments.json"
-    SYMFONY_SCRIPT_NAME_NGINX_VARIABLE_NAME="\$${ELASTICMS_INSTANCE_NAME//-/_}_symfony_script_name"
+    # An nginx variable name takes letters, digits and _ only, and $1 is a capture:
+    # a dot in the instance name, or a digit first, kept nginx from starting.
+    SYMFONY_SCRIPT_NAME_NGINX_VARIABLE_NAME="\$ems_${ELASTICMS_INSTANCE_NAME//[^a-z0-9_]/_}_symfony_script_name"
 
     log "INFO" "+ Configure [ ${ELASTICMS_INSTANCE_NAME} ] VirtualHost for ElasticMS Admin on [ ${NGINX_SERVER_NAME} ]."
 

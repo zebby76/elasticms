@@ -22,8 +22,8 @@ shared=$(
             set -a
             source "$I"
             set +a
-            name=$(basename "$I" .${I##*.})
-            printf '%s/%s\t%s\n' "${APP_CACHE_DIR%/}" "${APP_ENV}" "${name,,}"
+            name=$(basename "$I")
+            printf '%s/%s\t%s\n' "${APP_CACHE_DIR%/}" "${APP_ENV}" "$name"
         )
     done | awk -F '\t' '{ n[$1]++; names[$1] = names[$1] (names[$1] ? ", " : "") $2 }
                         END { for (d in n) if (n[d] > 1) print d "\t" names[d] }'

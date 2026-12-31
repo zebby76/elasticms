@@ -6,8 +6,8 @@ log "INFO" "- Configure ElasticMS WebSite Container"
 for I in $(find ${APP_CONFIG_DIR}/* | sort)
 do
 
-    ELASTICMS_INSTANCE_NAME=$(basename "$I" .${I##*.})
-    ELASTICMS_INSTANCE_NAME=${ELASTICMS_INSTANCE_NAME,,}
+    # 01-install.sh installed the file under the instance's name.
+    ELASTICMS_INSTANCE_NAME=$(basename "$I")
 
     log "INFO" "+ Configure ElasticMS [ ${ELASTICMS_INSTANCE_NAME} ] WebSite instance"
 

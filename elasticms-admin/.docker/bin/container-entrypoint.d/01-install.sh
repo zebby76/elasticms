@@ -14,6 +14,19 @@ log "INFO" "- Install ElasticMS Admin Configuration files"
 
 mkdir -p ${APP_CONFIG_DIR}
 
+# The name of an instance: its configuration file's name without the extension,
+# in lower case. The file is installed under that very name, and every later step
+# takes the name from it. Each step used to work the name out again: a capital or
+# a second dot -- Site.env, www.site.env -- gave the vhost one name and the file
+# another, so the console, the jobs and the messenger workers ran without their
+# configuration.
+instance_name() {
+    local name
+    name=$(basename "$1")
+    name=${name%.*}
+    printf '%s' "${name,,}"
+}
+
 # Expands ${NAME} references to the environment in an instance configuration,
 # stdin to stdout. It replaces envsubst, which also expanded a bare $NAME and has
 # no escape: a secret holding a $ -- "pa$word" -- lost what followed it, silently.
@@ -38,7 +51,7 @@ if [ ! -z "$AWS_S3_CONFIG_BUCKET_NAME" ]; then
 
     for config in ${list[@]};
     do
-        name=${config%.*}
+        name=$(instance_name "$config")
         log "INFO" "+ Install s3://${AWS_S3_CONFIG_BUCKET_NAME%/}/$config to ${APP_CONFIG_DIR}/$name"
         aws s3 cp s3://${AWS_S3_CONFIG_BUCKET_NAME%/}/$config ${AWS_CLI_EXTRA_ARGS} - | expand_references > ${APP_CONFIG_DIR}/$name
     done
@@ -46,7 +59,7 @@ if [ ! -z "$AWS_S3_CONFIG_BUCKET_NAME" ]; then
 elif [ "$(ls -A /opt/config/elasticms 2>/dev/null)" ]; then
 
     for file in /opt/config/elasticms/*; do
-        name=$(basename "$file" .${file##*.})
+        name=$(instance_name "$file")
         log "INFO" "+ Install $file to ${APP_CONFIG_DIR}/$name"
         expand_references < $file > ${APP_CONFIG_DIR}/$name
     done

@@ -26,8 +26,8 @@ streams=$(
             set -a
             source "$I"
             set +a
-            name=$(basename "$I" .${I##*.})
-            printf '%s\t%s\t%s\n' "${name,,}" "${MESSENGER_ENABLED:-true}" \
+            name=$(basename "$I")
+            printf '%s\t%s\t%s\n' "$name" "${MESSENGER_ENABLED:-true}" \
                 "${MESSENGER_TRANSPORT_DSN:-redis://localhost:6379/messages}"
         )
     done | python3 -c '
